@@ -4,6 +4,6 @@ defmodule Longbridge.TestSupport.StubJSON do
   @spec encode!(term()) :: binary()
   def encode!(_term), do: ~s({"stub":true})
 
-  @spec decode(binary()) :: {:ok, term()} | {:error, term()}
+  @spec decode(binary()) :: {:ok, %{String.t() => true}}
   def decode(_json), do: {:ok, %{"stub" => true}}
 end
