@@ -120,23 +120,29 @@ WebSocket upgrade request.
 
 Every encoder and decoder in the SDK goes through `Longbridge.JSON`, which
 defaults to Elixir's built-in `JSON` module. Point it at any module exporting
-`encode!/1` and `decode/1`:
+`encode!/1` and `decode/1`: `encode!/1` must return a binary (the request body
+is hashed for the signature), and `decode/1` must decode JSON objects into
+string-keyed maps (the SDK matches the `"code"`/`"data"` envelope and the
+stored token file by string key).
 
 ```elixir
 # Torque — https://hex.pm/packages/torque
 config :longbridge, :json_library, Torque
 
-# or Jason
+# or Jason — https://hex.pm/packages/jason
 config :longbridge, :json_library, Jason
 ```
 
 The setting is checked when the application starts: a module that cannot be
 loaded or lacks a callback stops the boot with an `ArgumentError` naming
-`config :longbridge, :json_library` and the missing function.
+`config :longbridge, :json_library` and, for a loaded module, the missing
+callback(s).
 
-The SDK declares Torque as a dev/test dependency only, so add it to your own
-deps: `{:torque, "~> 0.5"}`. Torque compiles a precompiled Rust NIF with an
-`escript` at build time, so its first compile needs network access.
+Neither backend is a runtime dependency, so add the one you use to your own
+deps: `{:torque, "~> 0.5"}` or `{:jason, "~> 1.4"}`. Torque fetches a
+precompiled Rust NIF with an `escript` at build time; on a platform without a
+prebuilt binary it builds from source (`TORQUE_BUILD=true`, with a Rust
+toolchain), and either way the first compile needs network access.
 
 ## Refreshing the access token (legacy API key)
 
