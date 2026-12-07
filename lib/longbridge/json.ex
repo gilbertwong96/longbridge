@@ -8,8 +8,11 @@ defmodule Longbridge.JSON do
 
   It must export:
 
-    * `encode!/1` — term to a JSON binary, raising on failure
-    * `decode/1` — JSON binary to `{:ok, term()}` or `{:error, reason}`
+    * `encode!/1` — term to a JSON binary, raising on failure. It must return
+      a binary: the request body is hashed for the request signature.
+    * `decode/1` — JSON binary to `{:ok, term()}` or `{:error, reason}`. It
+      must decode JSON objects into string-keyed maps: the SDK matches the
+      `"code"`/`"data"` envelope and the stored token file by string key.
 
   Elixir's built-in `JSON` is the default, so this package needs no JSON
   dependency. `Jason` and `Torque` satisfy the same contract and both decode
@@ -29,6 +32,7 @@ defmodule Longbridge.JSON do
   def library do
     case Application.get_env(:longbridge, :json_library) do
       nil -> @default_library
+      __MODULE__ -> raise ArgumentError, error_message(__MODULE__, "cannot be its own backend")
       module when is_atom(module) -> module
       other -> raise ArgumentError, "#{@config_error}, got #{inspect(other)}"
     end

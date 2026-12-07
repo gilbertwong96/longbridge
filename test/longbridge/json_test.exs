@@ -30,6 +30,14 @@ defmodule Longbridge.JSONTest do
     end
   end
 
+  test "library/0 rejects Longbridge.JSON as its own backend" do
+    use_library(Longbridge.JSON)
+
+    assert_raise ArgumentError, ~r/cannot be its own backend/, fn ->
+      Longbridge.JSON.library()
+    end
+  end
+
   test "encode!/1 delegates to the configured backend" do
     use_library(StubJSON)
     assert encode!(%{name: "x"}) == ~s({"stub":true})
@@ -63,6 +71,14 @@ defmodule Longbridge.JSONTest do
 
     assert_raise ArgumentError, ~r/missing encode!\/1, decode\/1/, fn ->
       validate!()
+    end
+  end
+
+  test "validate!/0 rejects Longbridge.JSON as its own backend" do
+    use_library(Longbridge.JSON)
+
+    assert_raise ArgumentError, ~r/cannot be its own backend/, fn ->
+      Longbridge.JSON.validate!()
     end
   end
 
