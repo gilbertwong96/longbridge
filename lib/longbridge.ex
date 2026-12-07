@@ -63,7 +63,8 @@ defmodule Longbridge do
   ## Quality gate
 
   Run `mix ci` before submitting a change. It runs, in order:
-  compile-with-warnings-as-errors, format, credo --strict, deps.audit,
-  xref, dialyzer, ex_dna (duplication), reach (dead code + smells).
+  compile-with-warnings-as-errors, format, credo --strict, deps.unlock,
+  xref, dialyzer, spec_lint, ex_dna (duplication),
+  reach (architecture + dead code + smells).
   """
 end

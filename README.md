@@ -618,7 +618,7 @@ The full quality gate is one command:
 mix ci
 ```
 
-It runs, in order: `compile --all-warnings --warnings-as-errors`, `format --check-formatted`, `credo --strict`, `deps.unlock --check-unused`, `xref graph --label compile-connected --fail-above 0`, `dialyzer`, `ex_dna` (duplication), `reach.check --arch --dead-code --smells`. See `mix.exs` for the alias definition.
+It runs, in order: `compile --all-warnings --warnings-as-errors`, `format --check-formatted`, `credo --strict`, `deps.unlock --check-unused`, `xref graph --label compile-connected --fail-above 0`, `dialyzer`, `spec_lint`, `ex_dna` (duplication), `reach.check --arch --dead-code --smells`. See `mix.exs` for the alias definition.
 
 ### Proto specs
 

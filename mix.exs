@@ -81,6 +81,7 @@ defmodule Longbridge.MixProject do
         "deps.unlock --check-unused",
         "xref graph --label compile-connected --fail-above 0",
         "dialyzer",
+        "spec_lint",
         "ex_dna",
         "reach.check --arch --dead-code --smells"
       ],
@@ -112,6 +113,7 @@ defmodule Longbridge.MixProject do
       {:mint, "~> 1.9"},
       {:mint_web_socket, "~> 1.0"},
       {:reach, "~> 2.7", only: [:dev, :test], runtime: false},
+      {:spec_lint, "~> 0.1.1", only: [:dev, :test], runtime: false},
       {:bandit, "~> 1.8", only: [:dev, :test]}
     ]
   end

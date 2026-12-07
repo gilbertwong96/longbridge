@@ -45,8 +45,9 @@ Operating instructions for AI coding agents working on the **longbridge** Elixir
 4. `deps.unlock --check-unused`
 5. `xref graph --label compile-connected --fail-above 0`
 6. `dialyzer`
-7. `ex_dna` (duplication)
-8. `reach.check --arch --dead-code --smells`
+7. `spec_lint` (specs vs compiler-inferred signatures)
+8. `ex_dna` (duplication)
+9. `reach.check --arch --dead-code --smells`
 
 When a step fails, fix the underlying issue — never silence a check (`@compile {:no_warn_1}`, exempting files, deleting tests, etc.) without an explicit user request and a justification in the commit body.
 
@@ -96,7 +97,7 @@ There are **no integration tests** — the SDK is exercised against a real Longb
 
 ## Things to avoid
 
-- **Don't bump `protox`, `credo`, `dialyxir`, or `reach` past the version pinned in `mix.exs`** without checking their changelogs — this repo's `dialyzer:` flags, `credo:` plugins, and `.ex_dna.exs` / `.reach.exs` configs are tuned to the current versions.
+- **Don't bump `protox`, `credo`, `dialyxir`, `reach`, or `spec_lint` past the version pinned in `mix.exs`** without checking their changelogs — this repo's `dialyzer:` flags, `credo:` plugins, and `.ex_dna.exs` / `.reach.exs` / `.spec_lint.exs` configs are tuned to the current versions.
 - **Don't introduce a new top-level dep that doesn't appear in `mix.lock` already.** If you genuinely need a new one, add it to the appropriate `only: [:dev, :test]` group, run `mix deps.get`, and confirm `mix ci` still passes.
 - **Don't replace the proto git dep with a different tag** without re-vendoring the `.proto` files. The pinned version in `protos/` must match the pinned tag in `mix.exs`.
 - **Don't add `priv/plts/` to git.** The PLT is machine-local and `.gitignore` already excludes it.
@@ -105,7 +106,8 @@ There are **no integration tests** — the SDK is exercised against a real Longb
 ## Where to look when something breaks
 
 - `mix ci` fails on step 1 (`compile --warnings-as-errors`) — usually a missing `body_length: 0` in a new `%Longbridge.Protocol.Header{...}` literal (see `connection.ex:118,186,244` for the pattern).
-- `mix ci` fails on step 7 (`dialyzer`) — usually a header field with the wrong nullable type. `Longbridge.Protocol.Header.t/0` declares `request_id`, `timeout`, `status_code` as `non_neg_integer() | nil` because each packet type only sets the fields it carries.
+- `mix ci` fails on step 6 (`dialyzer`) — usually a header field with the wrong nullable type. `Longbridge.Protocol.Header.t/0` declares `request_id`, `timeout`, `status_code` as `non_neg_integer() | nil` because each packet type only sets the fields it carries.
+- `mix ci` fails on `spec_lint` — an `@spec` disagrees with the signature the compiler inferred. `warnings_as_errors` is on in `.spec_lint.exs`, so an undeclared `{:error, _}` return fails too; fix the spec, don't ignore it. Generated protobuf modules are already ignored there by namespace.
 - Push data never arrives — check that the caller process has `Longbridge.WSConnection.subscribe_push/2` registered (the contexts do this automatically, but custom consumers need to opt in).
 - Auth hangs forever — the `Longbridge.Config.token` is `nil`; `do_auth/1` returns `{:error, :no_token}` and the GenServer stops. Set the token in your config or use a mock for testing.
 

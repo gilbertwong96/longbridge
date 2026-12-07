@@ -90,6 +90,12 @@ jobs:
         run: mix dialyzer
         timeout-minutes: 15
 
+      - name: Spec lint (specs vs inferred signatures)
+        # `.spec_lint.exs` sets warnings_as_errors and ignores the protox
+        # output in lib/generated/, so any hand-written spec that disagrees
+        # with the compiler's inferred signature fails here.
+        run: mix spec_lint
+
       - name: Run tests with coverage
         # `mix coveralls.json` runs the test suite under coverage and
         # writes the coveralls.io-format JSON to cover/excoveralls.json,
