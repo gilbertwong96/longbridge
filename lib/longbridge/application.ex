@@ -5,6 +5,8 @@ defmodule Longbridge.Application do
 
   @impl true
   def start(_type, _args) do
+    Longbridge.JSON.validate!()
+
     children = [
       {Finch, name: Longbridge.Finch, pools: finch_pools()},
       Longbridge.Symbol.Store
