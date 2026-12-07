@@ -116,6 +116,28 @@ config = Longbridge.Config.new(
 The headers are appended to every signed HTTP request and to the
 WebSocket upgrade request.
 
+### JSON backend
+
+Every encoder and decoder in the SDK goes through `Longbridge.JSON`, which
+defaults to Elixir's built-in `JSON` module. Point it at any module exporting
+`encode!/1` and `decode/1`:
+
+```elixir
+# Torque — https://hex.pm/packages/torque
+config :longbridge, :json_library, Torque
+
+# or Jason
+config :longbridge, :json_library, Jason
+```
+
+The setting is checked when the application starts: a module that cannot be
+loaded or lacks a callback stops the boot with an `ArgumentError` naming
+`config :longbridge, :json_library` and the missing function.
+
+The SDK declares Torque as a dev/test dependency only, so add it to your own
+deps: `{:torque, "~> 0.5"}`. Torque compiles a precompiled Rust NIF with an
+`escript` at build time, so its first compile needs network access.
+
 ## Refreshing the access token (legacy API key)
 
 The legacy API Key `access_token` expires after 90 days. To obtain a

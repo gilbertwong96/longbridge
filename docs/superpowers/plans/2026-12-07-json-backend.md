@@ -15,7 +15,7 @@
 - Elixir `~> 1.20`; the default backend is the stdlib `JSON` module — the package gains no runtime dependency.
 - Contract: `encode!/1` (term → binary, raising) and `decode/1` (binary → `{:ok, term()} | {:error, term()}`). No `decode!/1`.
 - Config key is exactly `:longbridge, :json_library`; explicit `nil` means "use the default".
-- Never write `alias Longbridge.JSON` in `lib/` or `test/` — call sites spell `Longbridge.JSON.encode!` / `.decode` so the stdlib `JSON` is never shadowed.
+- Never write `alias Longbridge.JSON` in `lib/` or `test/` — call sites spell `Longbridge.JSON.encode!` / `.decode` so the stdlib `JSON` is never shadowed. Modules that call the facade more than twice may instead `import Longbridge.JSON, only: [encode!: 1, decode: 1]` and call it bare (`Credo.Check.Design.AliasUsage`); aliasing remains forbidden.
 - Every public function gets an `@spec`; `validate!/0` is public with `@doc false`.
 - Tests that touch app env are `async: false` and restore it in `on_exit`.
 - No CHANGELOG section in this plan: this repo adds version sections in `chore: prepare vX.Y.Z release` commits (see `ea2cabf` for 0.3.0). Next release is 0.4.0.
@@ -82,6 +82,8 @@ end
 - [ ] **Step 2: Write the failing test**
 
 `test/longbridge/json_test.exs`:
+
+In the committed test this uses `import Longbridge.JSON` with bare calls to satisfy `Credo.Check.Design.AliasUsage` (see Global Constraints).
 
 ```elixir
 defmodule Longbridge.JSONTest do
@@ -333,6 +335,11 @@ Then verify nothing bare remains (0 lines expected):
 rg -n "JSON\.(encode!|decode)" lib/ | grep -v "Longbridge\.JSON\."
 ```
 
+Also run `rg -n "import Longbridge\.JSON" lib/` and confirm only the six modules
+`alert_context`, `dca_context`, `oauth`, `quote_http_context`,
+`sharelist_context`, `trade_context` appear — bare calls are invisible to the
+first check.
+
 Also confirm no aliasing crept in: `rg -n "alias Longbridge.JSON" lib/ test/` → no matches.
 
 - [ ] **Step 4: Run the test to verify it passes**
@@ -366,6 +373,8 @@ git commit -m "refactor: route every JSON call through Longbridge.JSON" -m "Repl
 - [ ] **Step 1: Write the failing test**
 
 `test/longbridge/json_torque_test.exs`:
+
+In the committed test this uses `import Longbridge.JSON` with bare calls to satisfy `Credo.Check.Design.AliasUsage` (see Global Constraints).
 
 ```elixir
 defmodule Longbridge.JSONTorqueTest do
