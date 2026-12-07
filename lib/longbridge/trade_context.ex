@@ -65,6 +65,7 @@ defmodule Longbridge.TradeContext do
 
   use GenServer
   alias Longbridge.{Config, HTTPClient, WSConnection}
+  import Longbridge.JSON, only: [encode!: 1, decode: 1]
 
   require Logger
 
@@ -183,7 +184,7 @@ defmodule Longbridge.TradeContext do
   """
   @spec submit_order(pid(), keyword()) :: {:ok, map()} | {:error, term()}
   def submit_order(pid, opts) do
-    body = JSON.encode!(transform_keys(Map.new(opts)))
+    body = encode!(transform_keys(Map.new(opts)))
     http_post(pid, "/v1/trade/order", body)
   end
 
@@ -198,7 +199,7 @@ defmodule Longbridge.TradeContext do
   """
   @spec replace_order(pid(), keyword()) :: {:ok, map()} | {:error, term()}
   def replace_order(pid, opts) do
-    body = JSON.encode!(transform_keys(Map.new(opts)))
+    body = encode!(transform_keys(Map.new(opts)))
     http_put(pid, "/v1/trade/order", body)
   end
 
@@ -828,7 +829,7 @@ defmodule Longbridge.TradeContext do
   defp dispatch_push({:push, _cmd_code, _body}, _callbacks, nil), do: :ok
 
   defp dispatch_push({:push, _cmd_code, body}, _callbacks, default_callback) do
-    case JSON.decode(body) do
+    case decode(body) do
       {:ok, event} -> default_callback.(event)
       _ -> :ok
     end
@@ -837,7 +838,7 @@ defmodule Longbridge.TradeContext do
   defp dispatch_push(_other, _callbacks, _default), do: :ok
 
   defp dispatch_notification(notif, callbacks, default_callback) do
-    case JSON.decode(notif.data) do
+    case decode(notif.data) do
       {:ok, event} ->
         event = unwrap_order_changed(event)
 

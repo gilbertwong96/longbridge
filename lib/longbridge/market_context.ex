@@ -175,7 +175,7 @@ defmodule Longbridge.MarketContext do
   @spec top_movers(Config.t(), keyword(), keyword()) :: {:ok, map()} | {:error, term()}
   def top_movers(%Config{} = config, opts \\ [], http_opts \\ []) do
     body =
-      JSON.encode!(
+      Longbridge.JSON.encode!(
         Map.new(
           Enum.map(
             Map.put_new(

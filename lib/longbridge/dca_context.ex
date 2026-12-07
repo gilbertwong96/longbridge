@@ -20,6 +20,7 @@ defmodule Longbridge.DCAContext do
   """
 
   alias Longbridge.{Config, HTTPClient, Symbol}
+  import Longbridge.JSON, only: [encode!: 1]
 
   @type frequency :: :daily | :weekly | :biweekly | :monthly
 
@@ -54,7 +55,7 @@ defmodule Longbridge.DCAContext do
           {:ok, map()} | {:error, term()}
   def create_plan(%Config{} = config, opts, http_opts \\ []) do
     body =
-      JSON.encode!(Map.put_new(Map.new(opts), :allow_margin, false))
+      encode!(Map.put_new(Map.new(opts), :allow_margin, false))
 
     HTTPClient.request_json(:post, @create_path, body, config, http_opts)
   end
@@ -98,7 +99,7 @@ defmodule Longbridge.DCAContext do
   @spec update_plan(Config.t(), keyword(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def update_plan(%Config{} = config, opts, http_opts \\ []) do
-    body = JSON.encode!(Map.new(opts))
+    body = encode!(Map.new(opts))
     HTTPClient.request_json(:post, @update_path, body, config, http_opts)
   end
 
@@ -153,7 +154,7 @@ defmodule Longbridge.DCAContext do
   # ── Helpers ──────────────────────────────────────────────
 
   defp toggle(config, plan_id, status, http_opts) do
-    body = JSON.encode!(%{plan_id: plan_id, status: status})
+    body = encode!(%{plan_id: plan_id, status: status})
     HTTPClient.request_json(:post, @toggle_path, body, config, http_opts)
   end
 
