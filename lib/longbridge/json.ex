@@ -19,9 +19,9 @@ defmodule Longbridge.JSON do
   objects into string-keyed maps.
 
   The module is read on every call, so a test can swap it with
-  `Application.put_env/3`. `Longbridge.Application` runs `validate!/0` at boot,
-  so a bad setting stops the application with an `ArgumentError` naming the
-  config key instead of failing on the first request.
+  `Application.put_env/3`. The application validates the setting at boot, so a
+  bad value stops startup with an `ArgumentError` naming the config key instead
+  of failing on the first request.
   """
 
   @default_library JSON
