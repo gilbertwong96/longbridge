@@ -17,7 +17,7 @@ defmodule Longbridge.JSONTorqueTest do
     :ok
   end
 
-  test "Torque is accepted at boot" do
+  test "validate!/0 accepts Torque" do
     assert validate!() == :ok
   end
 

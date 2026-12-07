@@ -2,7 +2,7 @@ defmodule Longbridge.JSONBackendTest do
   use ExUnit.Case, async: false
 
   alias Longbridge.{Config, HTTPClient, SharelistContext}
-  alias Longbridge.TestSupport.{EnvelopeJSON, ErrorJSON, FakeHTTPServer, StubJSON}
+  alias Longbridge.TestSupport.{ClientIdJSON, EnvelopeJSON, ErrorJSON, FakeHTTPServer, StubJSON}
 
   setup do
     Application.delete_env(:longbridge, :json_library)
@@ -58,5 +58,18 @@ defmodule Longbridge.JSONBackendTest do
     assert {:ok, _} = SharelistContext.create(config(server), name: "watchlist")
     assert_receive {:request_body, body}
     assert body == ~s({"stub":true})
+  end
+
+  test "OAuth.register_client/1 decodes with the configured backend" do
+    server =
+      start_server(fn conn -> FakeHTTPServer.ok(conn, %{"client_id" => "server-value"}) end)
+
+    use_library(ClientIdJSON)
+
+    assert {:ok, "from-stub"} =
+             Longbridge.OAuth.register_client(
+               http_url: "http://127.0.0.1:#{server.port}",
+               finch: FakeHTTPServer.current_finch()
+             )
   end
 end
