@@ -114,7 +114,8 @@ defmodule Longbridge.MixProject do
       {:mint_web_socket, "~> 1.0"},
       {:reach, "~> 2.7", only: [:dev, :test], runtime: false},
       {:spec_lint, "~> 0.1.1", only: [:dev, :test], runtime: false},
-      {:bandit, "~> 1.8", only: [:dev, :test]}
+      {:bandit, "~> 1.8", only: [:dev, :test]},
+      {:torque, "~> 0.5", only: [:dev, :test]}
     ]
   end
 
