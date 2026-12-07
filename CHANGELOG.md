@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- **Replaceable JSON backend.** Every JSON encode and decode now goes through
+  `Longbridge.JSON`, which reads `config :longbridge, :json_library` on each
+  call. The default is Elixir's built-in `JSON` module, so no dependency is
+  added and behavior is unchanged unless you set the key:
+
+  ```elixir
+  # Torque (sonic-rs NIF) or Jason
+  config :longbridge, :json_library, Torque
+  ```
+
+  A backend exports `encode!/1` (term to a binary — request bodies are hashed
+  for the request signature) and `decode/1` (JSON binary to `{:ok, term}` or
+  `{:error, reason}`, with objects decoded to string-keyed maps, which is how
+  the `"code"`/`"data"` envelope and the stored token file are read). Neither
+  Torque nor Jason is a runtime dependency of this package — add whichever you
+  choose to your own deps.
+
+- **Boot-time validation of `:json_library`.** `Longbridge.Application.start/2`
+  checks the setting before the supervision tree starts. A module that cannot
+  be loaded, a loaded module missing either callback, and `Longbridge.JSON`
+  itself all stop the application with an `ArgumentError` naming the config
+  key, instead of failing on the first request.
+
 ## [0.3.0] - 2026-10-04
 
 ### Changed
