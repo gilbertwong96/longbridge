@@ -83,8 +83,8 @@ jobs:
       - name: ExDNA (duplication)
         run: mix ex_dna
 
-      - name: Reach (dead code + smells)
-        run: mix reach.check --dead-code --smells
+      - name: Reach (architecture + dead code + smells)
+        run: mix reach.check --arch --dead-code --smells
 
       - name: Dialyzer
         run: mix dialyzer
@@ -98,7 +98,7 @@ jobs:
         # cover/excoveralls.json file. `mix test --cover` only writes the
         # per-module HTML to cover/.
         #
-        # The generated protobuf module (lib/longbridge/_protos.ex) is
+        # The generated protobuf module (lib/generated/longbridge_protos.ex) is
         # excluded from coverage by `skip_files` in coveralls.json — its
         # 5,900+ lines would otherwise drag total coverage into the 30s.
         # The 80% target is enforced by codecov.yml's status check, not

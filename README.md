@@ -247,8 +247,9 @@ grant. The `Longbridge.OAuth` module's full API:
 ```
 lib/
 ├── longbridge.ex                # top-level module, public entry, docs
+├── generated/
+│   └── longbridge_protos.ex     # pre-generated protobuf modules (mix gen_protos)
 └── longbridge/
-    ├── _protos.ex              # use Protox, files: [protos/*.proto] — code-gen entry
     ├── alert_context.ex         # price alert management (add/enable/disable/update/delete)
     ├── application.ex           # supervision tree, starts Longbridge.Finch + Symbol.Store
     ├── asset_context.ex         # account statement download
@@ -617,7 +618,7 @@ The full quality gate is one command:
 mix ci
 ```
 
-It runs, in order: `compile --all-warnings --warnings-as-errors`, `format --check-formatted`, `credo --strict`, `deps.unlock --check-unused`, `deps.audit`, `xref graph --label compile-connected --fail-above 0`, `dialyzer`, `ex_dna` (duplication), `reach.check --dead-code --smells`. See `mix.exs` for the alias definition.
+It runs, in order: `compile --all-warnings --warnings-as-errors`, `format --check-formatted`, `credo --strict`, `deps.unlock --check-unused`, `xref graph --label compile-connected --fail-above 0`, `dialyzer`, `ex_dna` (duplication), `reach.check --arch --dead-code --smells`. See `mix.exs` for the alias definition.
 
 ### Proto specs
 
@@ -635,6 +636,6 @@ mix gen_protos
 # 5. mix compile && mix test
 ```
 
-The protobuf Elixir modules are **pre-generated** into `lib/longbridge/_protos.ex` (via `mix protox.generate`), so downstream consumers do **not** need `protoc` installed. `protoc` is only required for maintainers regenerating the modules after a proto change. Run `mix gen_protos` to regenerate.
+The protobuf Elixir modules are **pre-generated** into `lib/generated/longbridge_protos.ex` (via `mix protox.generate`), so downstream consumers do **not** need `protoc` installed. `protoc` is only required for maintainers regenerating the modules after a proto change. Run `mix gen_protos` to regenerate.
 
 Don't hand-edit files under `protos/` — the next sync will clobber your changes.

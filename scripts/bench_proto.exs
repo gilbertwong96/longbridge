@@ -2,7 +2,7 @@
 # No network access — every workload runs against in-memory fixtures.
 #
 # Why this exists: the v0.3.0 release moves protox 2.0.9 -> 2.1.0 and
-# regenerates lib/longbridge/_protos.ex, which changes the encoder and decoder
+# regenerates lib/generated/longbridge_protos.ex, which changes the encoder and decoder
 # in both the runtime library and the generated code. Upstream reports ~40%
 # less memory / ~37% fewer reductions encoding and ~30% less of both decoding.
 # This script runs the same workloads on this SDK's own message types so that

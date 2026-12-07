@@ -13,7 +13,7 @@ defmodule Longbridge.MixProject do
       aliases: aliases(),
       elixirc_paths: elixirc_paths(Mix.env()),
       # excoveralls drives the coverage toolchain. Auto-generated protobuf
-      # modules in lib/longbridge/_protos.ex are excluded via `skip_files`
+      # modules in lib/generated/longbridge_protos.ex are excluded via `skip_files`
       # in coveralls.json (excoveralls' documented file-exclusion mechanism)
       # — the `ignore_modules` key that used to live here was a no-op in
       # excoveralls 0.18 (the project config only reads `:tool`).
@@ -82,12 +82,13 @@ defmodule Longbridge.MixProject do
         "xref graph --label compile-connected --fail-above 0",
         "dialyzer",
         "ex_dna",
-        "reach.check --dead-code --smells"
+        "reach.check --arch --dead-code --smells"
       ],
-      # Regenerate the pre-compiled protobuf modules in lib/longbridge/_protos.ex
-      # from protos/*.proto. Requires `protoc` on $PATH (dev-only).
+      # Regenerate the pre-compiled protobuf modules in
+      # lib/generated/longbridge_protos.ex from protos/*.proto.
+      # Requires `protoc` on $PATH (dev-only).
       gen_protos: [
-        "protox.generate --output-path=lib/longbridge/_protos.ex --include-path=protos protos/control.proto protos/error.proto protos/api.proto protos/subscribe.proto"
+        "protox.generate --output-path=lib/generated/longbridge_protos.ex --include-path=protos protos/control.proto protos/error.proto protos/api.proto protos/subscribe.proto"
       ]
     ]
   end

@@ -26,7 +26,7 @@ Operating instructions for AI coding agents working on the **longbridge** Elixir
 | `Longbridge.PortfolioContext` | Exchange rates and portfolio P&L analysis. HTTP-only. |
 | `Longbridge.Protocol` | Wire-format constants + `pack/2` / `unpack/1` for whole packets. |
 | `Longbridge.Protocol.Header` | Per-packet header encode/decode (request / response / push layouts). |
-| `Longbridge.Protos` | Pre-generated protobuf modules (`lib/longbridge/_protos.ex`) for `Longbridge.{Control,Quote,Trade}.V1.*` structs. Regenerate with `mix gen_protos` (requires `protoc`, dev-only). |
+| `Longbridge.Protos` | Pre-generated protobuf modules (`lib/generated/longbridge_protos.ex`) for `Longbridge.{Control,Quote,Trade}.V1.*` structs. Regenerate with `mix gen_protos` (requires `protoc`, dev-only). |
 | `Longbridge.QuoteContext` | Public API for the quote endpoint — 20+ typed methods. |
 | `Longbridge.SharelistContext` | Community sharelist management. HTTP-only. |
 | `Longbridge.ScreenerContext` | Stock-screener strategies, indicator search, AI recommendations. HTTP-only. Mirrors `ScreenerContext` in `longbridge/openapi-go` and `longbridge/openapi`. |
@@ -43,11 +43,10 @@ Operating instructions for AI coding agents working on the **longbridge** Elixir
 2. `format --check-formatted`
 3. `credo --strict`
 4. `deps.unlock --check-unused`
-5. `deps.audit`
-6. `xref graph --label compile-connected --fail-above 0`
-7. `dialyzer`
-8. `ex_dna` (duplication)
-9. `reach.check --dead-code --smells`
+5. `xref graph --label compile-connected --fail-above 0`
+6. `dialyzer`
+7. `ex_dna` (duplication)
+8. `reach.check --arch --dead-code --smells`
 
 When a step fails, fix the underlying issue — never silence a check (`@compile {:no_warn_1}`, exempting files, deleting tests, etc.) without an explicit user request and a justification in the commit body.
 
@@ -61,7 +60,7 @@ mix format              # auto-format
 mix docs                # generate ExDoc HTML
 ```
 
-`protoc` is **only** required when regenerating protobuf modules (`mix gen_protos`), not for normal `mix compile`/`mix test`. On macOS: `brew install protobuf`. The generated modules ship pre-compiled in `lib/longbridge/_protos.ex`; downstream consumers never need `protoc`.
+`protoc` is **only** required when regenerating protobuf modules (`mix gen_protos`), not for normal `mix compile`/`mix test`. On macOS: `brew install protobuf`. The generated modules ship pre-compiled in `lib/generated/longbridge_protos.ex`; downstream consumers never need `protoc`.
 
 ## Architecture invariants
 
@@ -83,7 +82,7 @@ mix docs                # generate ExDoc HTML
 - **No `IO.puts` / `IO.inspect` in library code.** Use `Logger` (the connection module already requires it). This includes temporary debugging — use `Logger.debug` and remove before committing.
 - **Specs for public functions.** `@spec` for every public function. Prefer concrete types (`non_neg_integer()`, `:atom | binary()`) over generic ones (`term()`, `any()`).
 - **Match on the struct shape, not just the variable.** When a function expects a `Header.t()`, pattern-match `def f(%Header{} = h, ...)` so Dialyzer can prove the type and you get a clear error if a caller passes the wrong shape.
-- **Protobuf modules are pre-generated.** `lib/longbridge/_protos.ex` contains the pre-compiled output of `mix protox.generate` (run via the `mix gen_protos` alias). It generates `Longbridge.{Control,Quote,Trade}.V1.*` modules. Do **not** switch back to `use Protox, files: [...]` — that would reintroduce the `protoc` build-time dependency for downstream consumers. The file's name and `defmodule Longbridge.Protos` are load-bearing for the generated module names — renaming either one will require updating the `Q.`, `T.`, and `Ctrl.` aliases in `quote_context.ex`, `trade_context.ex`, and `connection.ex`. To regenerate after a `.proto` change: `mix gen_protos` (requires `protoc`).
+- **Protobuf modules are pre-generated.** `lib/generated/longbridge_protos.ex` contains the pre-compiled output of `mix protox.generate` (run via the `mix gen_protos` alias). It generates `Longbridge.{Control,Quote,Trade}.V1.*` modules. Do **not** switch back to `use Protox, files: [...]` — that would reintroduce the `protoc` build-time dependency for downstream consumers. The file's name and `defmodule Longbridge.Protos` are load-bearing for the generated module names — renaming either one will require updating the `Q.`, `T.`, and `Ctrl.` aliases in `quote_context.ex`, `trade_context.ex`, and `connection.ex`. To regenerate after a `.proto` change: `mix gen_protos` (requires `protoc`).
 
 ## Tests
 
@@ -98,7 +97,7 @@ There are **no integration tests** — the SDK is exercised against a real Longb
 ## Things to avoid
 
 - **Don't bump `protox`, `credo`, `dialyxir`, or `reach` past the version pinned in `mix.exs`** without checking their changelogs — this repo's `dialyzer:` flags, `credo:` plugins, and `.ex_dna.exs` / `.reach.exs` configs are tuned to the current versions.
-- **Don't introduce a new top-level dep that doesn't appear in `mix.lock` already.** If you genuinely need a new one, add it to the appropriate `only: [:dev, :test]` group, run `mix deps.get`, and confirm `mix deps.audit` still reports zero vulnerabilities.
+- **Don't introduce a new top-level dep that doesn't appear in `mix.lock` already.** If you genuinely need a new one, add it to the appropriate `only: [:dev, :test]` group, run `mix deps.get`, and confirm `mix ci` still passes.
 - **Don't replace the proto git dep with a different tag** without re-vendoring the `.proto` files. The pinned version in `protos/` must match the pinned tag in `mix.exs`.
 - **Don't add `priv/plts/` to git.** The PLT is machine-local and `.gitignore` already excludes it.
 - **Don't use `Map.put`/`Map.get` style when struct field access works.** `Longbridge.Config` is a struct — use `config.token`, not `Map.get(config, :token)`.
