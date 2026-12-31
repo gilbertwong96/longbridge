@@ -96,7 +96,7 @@ defmodule Longbridge.MixProject do
 
   defp deps do
     [
-      {:protox, "~> 2.0"},
+      {:protox, "~> 2.2"},
       {:openapi_protobuf_specs,
        github: "longbridge/openapi-protobufs",
        tag: "gen/go/v0.7.0",
