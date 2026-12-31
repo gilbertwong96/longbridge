@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`protox` 2.1.0 → 2.2.0, with `lib/generated/longbridge_protos.ex` regenerated.** The package now requires `protox` `~> 2.2` (previously `~> 2.0`), because the regenerated modules assert protox's generator version 3 and no 2.0.x or 2.1.x runtime accepts it. Decoding a singular embedded message carried across multiple wire occurrences no longer copies quadratically, and packed repeated fields decode faster.
 
+### Security
+
+- **`mint` 1.11.0 → 1.12.2 and `hpax` 1.1.0 → 1.1.1.** mint 1.12.0 fixes six vulnerabilities in the HTTP client the SDK's REST transport uses (CA trust-anchor handling, HTTP/2 header-block lifetime, quadratic HTTP/1 line and `connection`/`transfer-encoding` parsing, and the HTTP/2 `PING`-flood and `content-length` error paths), and mint 1.12.2 bounds server-supplied `content-length` values (CVE-2026-155482). hpax 1.1.1 fixes three HPACK vulnerabilities (CVE-2026-144493, CVE-2026-129527, CVE-2026-139970) in the HTTP/2 header compression.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
